@@ -1,8 +1,20 @@
 package recursion;
 
-import java.util.Arrays;
-
+/**
+ * Recursion fundamentals.
+ *
+ * <p>Purpose: practice the two parts of every recursive function, the <b>base case</b>
+ * (when to stop) and the <b>recursive case</b> (a smaller version of the same problem).
+ * It also shows how putting the work before or after the recursive call changes the
+ * order of execution.
+ *
+ * <p>Grid DFS problems (flood fill, number of islands, max area) are in {@code graphs.GridDfs}.
+ */
 public class Recursion {
+    /**
+     * Prints n, n-1, ..., 1. The print happens <b>before</b> the recursive call, so values come
+     * out in the order the calls are made (counting down).
+     */
     private static void printDown(int n) {
         if (n == 0) {
             return;
@@ -11,6 +23,10 @@ public class Recursion {
         printDown(n - 1);
     }
 
+    /**
+     * Prints 1, 2, ..., n. The print happens <b>after</b> the recursive call, so it runs
+     * while the call stack unwinds (counting up).
+     */
     private static void printUp(int n) {
         if (n == 0) {
             return;
@@ -19,6 +35,10 @@ public class Recursion {
         System.out.println(n);
     }
 
+    /**
+     * Sum of an array by recursion: sum(i) = nums[i] + sum(i + 1). The base case is an index
+     * past the end, which adds 0. O(N) time and O(N) call stack depth.
+     */
     private static int sum (int [] nums, int index) {
         if (index >= nums.length) {
             return 0;
@@ -26,6 +46,11 @@ public class Recursion {
         return nums[index] + sum(nums, index + 1);
     }
 
+    /**
+     * N-th Fibonacci number, written the naive way: fib(n) = fib(n-1) + fib(n-2).
+     * Each call branches into two and recomputes the same values many times, so it is
+     * O(2^N). This is the classic example that motivates memoization or dynamic programming.
+     */
     private static int fibonacci(int n) {
         if (n == 0) {
             return 0;
@@ -36,131 +61,11 @@ public class Recursion {
         return fibonacci(n - 1) + fibonacci(n - 2);
     }
 
-    private static void dfs(int [][] matrix, boolean [][] visited, int row, int col) {
-        if (row < 0
-        || row >= matrix.length
-        || col < 0
-        || col >= matrix[0].length
-        || visited[row][col]
-        || matrix[row][col] != 1) {
-
-            visited[row][col] = true;
-            dfs(matrix, visited, row + 1, col);
-            dfs(matrix, visited, row - 1, col);
-            dfs(matrix, visited, row, col + 1);
-            dfs(matrix, visited, row, col - 1);
-
-        }
-    }
-
-    private static int [][] floodFill(int [][] image, int row, int col, int newColor) {
-        int originalColor = image[row][col];
-        if (originalColor == newColor) {
-            return image;
-        }
-        floodFillDfs(image, row, col, originalColor, newColor);
-        return image;
-    }
-
-    private static void floodFillDfs(int [][] image, int row, int col, int originalColor, int newColor) {
-        if (row < 0
-                || row >= image.length
-                || col < 0
-                || col >= image[0].length
-                || image[row][col] != originalColor) {
-            return;
-        }
-        image[row][col] = newColor;
-        floodFillDfs(image, row + 1, col, originalColor, newColor);
-        floodFillDfs(image, row - 1, col, originalColor, newColor);
-        floodFillDfs(image, row, col + 1, originalColor, newColor);
-        floodFillDfs(image, row, col - 1, originalColor, newColor);
-    }
-
-    private static void numberOfIslandsDfs(char [][] grid, int row, int col) {
-        if (row < 0
-                || row >= grid.length
-                || col < 0
-                || col >= grid[0].length
-                || grid[row][col] == '0') {
-            return;
-        }
-        grid[row][col] = '0';
-        numberOfIslandsDfs(grid, row - 1, col);
-        numberOfIslandsDfs(grid, row + 1, col);
-        numberOfIslandsDfs(grid, row, col - 1);
-        numberOfIslandsDfs(grid, row, col + 1);
-    }
-
-    private static int numberOfIslands(char [][] grid) {
-        int islands = 0;
-        for (int row = 0; row < grid.length; row ++) {
-            for (int col = 0; col < grid[row].length; col ++) {
-                if (grid[row][col] == '1') {
-                    islands ++;
-                    numberOfIslandsDfs(grid, row, col);
-                }
-
-            }
-        }
-        return islands;
-    }
-
-    private static int maxArea(int [][] grid) {
-        int max = 0;
-        for (int row = 0; row < grid.length; row ++) {
-            for (int col = 0; col < grid[row].length; col ++) {
-                if (grid[row][col] == 1) {
-                    max = Math.max(maxAreaDfs(grid, row, col), max);
-                }
-            }
-        }
-        return max;
-    }
-
-    private static int maxAreaDfs(int [][] grid, int row, int col) {
-        if (row < 0
-                || row >= grid.length
-                || col < 0
-                || col >= grid[0].length || grid[row][col] == 0) {
-            return 0;
-        }
-        grid[row][col] = 0;
-        return 1 + maxAreaDfs(grid, row - 1, col)
-                + maxAreaDfs(grid, row + 1, col)
-                + maxAreaDfs(grid, row, col - 1)
-                + maxAreaDfs(grid, row, col + 1);
-    }
-
     public static void main(String[] args) {
         //printDown(5);
         //printUp(5);
         //int [] nums = { 2, 4, 6, 8 };
         //System.out.println(sum(nums, 0));
         //System.out.println(fibonacci(6));
-        int [][] image = {
-                {1, 1, 1},
-                {1, 1, 0},
-                {1, 0, 1},
-
-        };
-
-        char [][] islands = {
-                {'1', '1', '0', '0', '0'},
-                {'1', '1', '0', '0', '0'},
-                {'0', '0', '1', '0', '0'},
-                {'0', '0', '0', '1', '1'},
-
-        };
-
-        int [][] islands2 = {
-                {1, 1, 0, 0, 0},
-                {1, 1, 0, 1, 1},
-                {0, 0, 0, 1, 1},
-                {1, 0, 0, 1, 0},
-        };
-        //floodFill(image, 1, 1,  2);
-        //System.out.println(numberOfIslands(islands));
-        System.out.println(maxArea(islands2));
     }
 }

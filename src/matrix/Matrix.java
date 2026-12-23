@@ -4,7 +4,20 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Matrix (2D array) traversal and manipulation drills.
+ *
+ * <p>Purpose: get comfortable with the index arithmetic behind most grid problems.
+ * {@code matrix[row][col]}: {@code row} moves down, {@code col} moves right.
+ * The exercises go from simple traversals (rows, columns, diagonals, border, spiral),
+ * to neighbor and direction exploration (the base for BFS/DFS in {@code graphs}),
+ * to in-place transformations (transpose, reflect, rotate, set zeroes).
+ *
+ * <p>Uncomment the calls you want in {@code main}; the sample matrices cover square, jagged,
+ * rectangular and zero-containing shapes.
+ */
 public class Matrix {
+    /** Row-major traversal: left to right, top to bottom. This is how Java stores 2D arrays. */
     private static void printMatrixByRow(int [][] matrix) {
         System.out.println("Imprimir por file");
         for (int row = 0; row < matrix.length; row ++) {
@@ -14,6 +27,7 @@ public class Matrix {
         }
     }
 
+    /** Column-major traversal: swap the loops so the outer loop moves across columns. Assumes every row has the same length. */
     private static void printByColumn(int [][] matrix) {
         for (int col = 0; col < matrix[0].length; col ++) {
             for (int row = 0; row < matrix.length; row ++) {
@@ -22,6 +36,10 @@ public class Matrix {
         }
     }
 
+    /**
+     * Column-major traversal of a jagged matrix (rows can have different lengths). First find
+     * the widest row, then skip rows that are too short for the current column.
+     */
     private static void printByColumnJagged(int[][] matrix) {
         int maxColumns = 0;
 
@@ -40,12 +58,14 @@ public class Matrix {
         }
     }
 
+    /** Main diagonal (top-left to bottom-right): the cells where row == col. Square matrix only. */
     private static void printByFirstDiagonal(int [][] matrix) {
         for (int i = 0; i < matrix.length; i ++) {
             System.out.println(matrix[i][i]);
         }
     }
 
+    /** Anti-diagonal (top-right to bottom-left): the cells where row + col == n - 1. Square matrix only. */
     private static void printBySecondDiagonal(int [][] matrix) {
         //int col = matrix[0].length - 1;
         //for (int row = 0; row < matrix.length; row ++) {
@@ -69,6 +89,7 @@ public class Matrix {
         }
     }
 
+    /** Every cell that is on neither diagonal: combines the two diagonal conditions and negates them. */
     private static void printExcludingDiagonals(int [][] matrix) {
         for (int row = 0; row < matrix.length; row ++) {
             for (int col = 0; col < matrix[row].length; col ++) {
@@ -79,6 +100,7 @@ public class Matrix {
         }
     }
 
+    /** Border cells, version 1: skip ("continue") every cell that is strictly inside the matrix. */
     private static void printBorderNumbers(int [][] matrix) {
         for (int row = 0; row < matrix.length; row ++) {
             for (int col = 0; col < matrix[row].length; col ++) {
@@ -93,6 +115,7 @@ public class Matrix {
         }
     }
 
+    /** Border cells, version 2: print a cell if it is in the first or last row, or the first or last column. */
     private static void printBorderNumbers2(int [][] matrix) {
         for (int row = 0; row < matrix.length; row ++) {
             for (int col = 0; col < matrix[row].length; col ++) {
@@ -107,6 +130,10 @@ public class Matrix {
         }
     }
 
+    /**
+     * Prints the outer ring clockwise using one moving (row, col) cursor: right, down, left, up.
+     * After each leg the cursor has gone one step too far, so it steps back before turning.
+     */
     private static void printClock(int [][] matrix) {
         int row = 0;
         int col = 0;
@@ -134,6 +161,10 @@ public class Matrix {
         }
     }
 
+    /**
+     * Prints the outer ring clockwise with four boundaries (top, right, bottom, left) instead of a cursor.
+     * This is cleaner than {@link #printClock} and is the building block of {@link #printSpiral}.
+     */
     private static void printAround(int [][] matrix) {
         int top = 0;
         int right = matrix[0].length - 1;
@@ -154,6 +185,11 @@ public class Matrix {
         }
     }
 
+    /**
+     * Spiral order (LeetCode 54). Repeats {@link #printAround} and moves all four boundaries
+     * one step inward after each ring. The {@code top < bottom} and {@code left < right} guards
+     * stop a single remaining row or column from being printed twice.
+     */
     private static void printSpiral(int [][] matrix) {
         int top = 0;
         int bottom = matrix.length - 1;
@@ -186,6 +222,7 @@ public class Matrix {
         }
     }
 
+    /** The 4 neighbors (up, down, right, left) with no bounds check: throws on edge cells. */
     private static void printNeighbor (int [][] matrix, int row, int col) {
         System.out.println(matrix[row - 1][col]);
         System.out.println(matrix[row + 1][col]);
@@ -193,6 +230,7 @@ public class Matrix {
         System.out.println(matrix[row][col - 1]);
     }
 
+    /** The 4 neighbors, checking each one against the matrix borders before reading it. */
     private static void printNeighbor2(int [][] matrix, int row, int col) {
         int top = row - 1;
         int bottom = row + 1;
@@ -217,6 +255,10 @@ public class Matrix {
         }
     }
 
+    /**
+     * The 4 neighbors using a {@code directions} array of {row, col} offsets. One loop and one
+     * bounds check replace four if-statements. This is the pattern BFS and DFS use.
+     */
     private static void printNeighbor3(int [][] matrix, int row, int col){
         int [][] directions = {
                 {-1, 0},
@@ -235,6 +277,7 @@ public class Matrix {
         }
     }
 
+    /** Walks from (row, col) in one direction, e.g. {0, 1} = right, until it leaves the matrix. The start cell is not printed. */
     private static void printDirection(int [][] matrix, int row, int col, int [] direction) {
         row += direction[0];
         col += direction[1];
@@ -246,6 +289,10 @@ public class Matrix {
         }
     }
 
+    /**
+     * Walks to the edge in all 8 directions (4 straight and 4 diagonal) from (row, col), like
+     * the moves of a chess queen. Useful for N-Queens or tic-tac-toe style checks.
+     */
     private static void printDirections(int [][] matrix, int row, int col) {
         int [][] directions = {
                 {-1, 0},
@@ -269,6 +316,7 @@ public class Matrix {
         }
     }
 
+    /** Transpose into a new matrix: cell (row, col) moves to (col, row), so an R x C matrix becomes C x R. */
     private static int[][] transpose(int [][] matrix) {
         int [][] newMatrix = new int [matrix[0].length][matrix.length];
         for (int row = 0; row < matrix.length; row++) {
@@ -279,6 +327,10 @@ public class Matrix {
         return newMatrix;
     }
 
+    /**
+     * Transpose in place (square matrix only). Swaps only the cells above the main diagonal
+     * ({@code col = row + 1}). Visiting the whole matrix would swap every pair twice and undo the work.
+     */
     private static void transposeInPlace (int [][] matrix) {
         int temp;
         for (int row = 0; row < matrix.length; row ++) {
@@ -290,6 +342,7 @@ public class Matrix {
         }
     }
 
+    /** Mirrors each row left to right: swaps col with (length - 1 - col), stopping at the middle. */
     private static void reflectHorizontally (int [][] matrix) {
         for (int row = 0; row < matrix.length; row ++) {
             for (int col = 0; col < matrix[row].length / 2; col ++) {
@@ -302,6 +355,10 @@ public class Matrix {
         System.out.println("Done");
     }
 
+    /**
+     * Rotate 90 degrees clockwise in place (LeetCode 48). Rotating is the same as transposing
+     * and then reflecting each row horizontally. Square matrix only. O(N^2) time, O(1) extra space.
+     */
     private static void rotate90ClockWise (int [][] matrix) {
         int temp;
         for (int row = 0; row < matrix.length; row ++) {
@@ -322,6 +379,11 @@ public class Matrix {
         }
     }
 
+    /**
+     * Set Matrix Zeroes (LeetCode 73), version 1: O(R + C) extra space.
+     * Pass 1 records which rows and columns contain a 0. Pass 2 zeroes those rows and columns.
+     * Two passes are needed: zeroing during the scan would create new zeroes that spread too far.
+     */
     private static void setMatrixZeroes(int [][] matrix) {
         Set<Integer> rows = new HashSet<>();
         Set<Integer> cols = new HashSet<>();
@@ -343,6 +405,13 @@ public class Matrix {
         }
     }
 
+    /**
+     * Set Matrix Zeroes, version 2: O(1) extra space.
+     * The first row and first column are used as the "marker" arrays instead of the two sets.
+     * Their own original state is saved first in two booleans, because the markers would
+     * overwrite it. Then the inner cells are zeroed from the markers, and finally the first
+     * row and column are zeroed if they had a 0 originally.
+     */
     private static void setMatrixZeroes2(int [][] matrix) {
         boolean firstRowContainsZeroes = false;
         boolean firstColumnContainsZeroes = false;

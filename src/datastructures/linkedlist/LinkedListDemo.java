@@ -1,6 +1,13 @@
-package chapter14;
+package datastructures.linkedlist;
 
-public class Main {
+/**
+ * Manual test for {@link LinkedList}.
+ *
+ * <p>Purpose: build the list "Once upon a time" with the O(1) {@code addLastV2}, read
+ * every index, then use {@code insertAtIndex} to add "Hi" at the end (index 4, right after
+ * the last node) and read the list again.
+ */
+public class LinkedListDemo {
     public static void main(String[] args) {
         LinkedList<String> linkedList = new LinkedList<>();
 
