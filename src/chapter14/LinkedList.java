@@ -78,4 +78,23 @@ public class LinkedList<T> {
         }
         this.tail = newNode;
     }
+
+    public void insertAtIndex(int index, T data) {
+        Node<T> newNode = new Node<>(data);
+        if (index == 0) {
+            newNode.next = this.head;
+            this.head = newNode;
+            return;
+        }
+
+        Node<T> currentNode = this.head;
+        int currentIndex = 0;
+
+        while (currentIndex < index - 1) {
+            currentNode = currentNode.next;
+            currentIndex ++;
+        }
+        newNode.next = currentNode.next;
+        currentNode.next = newNode;
+    }
 }
